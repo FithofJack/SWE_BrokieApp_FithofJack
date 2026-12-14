@@ -1,17 +1,18 @@
 #pragma once
 #include <wx/wx.h>
 #include <cmath>
+#include "Calc.h"
 
-class App : public wxFrame
+class App : public wxApp //inherit from wxApp
 {
-private:
-	wxTextCtrl* display;
-
-	double number = 0;
-	wxString op = "";
-	bool newNumber = true;
-
 public:
-	
+	bool OnInit() override
+	{
+		Calc* calc = new Calc();
+		calc->Show(true);
+
+		return true;
+	}
 };
 
+wxIMPLEMENT_APP(App);
