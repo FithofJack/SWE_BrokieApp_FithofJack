@@ -6,7 +6,7 @@ class Calc : public wxFrame
 private:
 	wxTextCtrl* display = nullptr;
 
-	double number = 0;
+	double firstNumber = 0;
 	wxString op = "";
 	bool newNumber = true;
 
@@ -48,6 +48,8 @@ public:
 			wxButton* button = new wxButton(panel, wxID_ANY, buttons[i]);
 
 			grid->Add(button, 1, wxEXPAND);
+
+			button->Bind(wxEVT_BUTTON, &Calc::ButtonClick, this);
 		}
 
 		sizer->Add(grid, 1, wxEXPAND | wxALL, 10);
@@ -56,6 +58,42 @@ public:
 
 
 
+	}
+
+	void ButtonClick(wxCommandEvent& click)
+	{
+		wxButton* button = dynamic_cast<wxButton*>(click.GetEventObject());
+
+		wxString value = button->GetLabel();
+		wxString current = display->GetValue();
+
+		//button if statements
+
+		//numbers
+		if (value.length() == 1 and value[0] >= '0' and value[0] <= '9')
+		{
+			if (newNumber || current == "0")
+			{
+				display->SetValue(value);
+				newNumber = false;
+			}
+			else
+			{
+				display->AppendText(value);
+			}
+			return;
+
+		}
+
+		//clear
+		if (value == "C")
+		{
+			display->SetValue("0");
+			firstNumber = 0;
+			op = "";
+			newNumber = true;
+			return;
+		}
 	}
 };
 
