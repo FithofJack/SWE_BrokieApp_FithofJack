@@ -18,5 +18,17 @@ public:
 	static wxButton* Create7Button(wxWindow* parent);
 	static wxButton* Create8Button(wxWindow* parent);
 	static wxButton* Create9Button(wxWindow* parent);
+
+	//binary
+	static wxButton* CreateAddButton(wxWindow* parent);
+	static wxButton* CreateSubButton(wxWindow* parent);
+	static wxButton* CreateMultButton(wxWindow* parent);
+	static wxButton* CreateDivideButton(wxWindow* parent);
+	static wxButton* CreateModuloButton(wxWindow* parent);
+
+	//trig
+	static wxButton* CreateSinButton(wxWindow* parent);
+	static wxButton* CreateCosButton(wxWindow* parent);
+	static wxButton* CreateTanButton(wxWindow* parent);
 };
 

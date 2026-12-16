@@ -10,6 +10,7 @@ wxButton* ButtonFactory::CreateButton(wxWindow* parent, const wxString& label, w
     return button;
 }
 
+//numbers
 wxButton* ButtonFactory::Create0Button(wxWindow* parent)
 {
     return CreateButton(parent, "0");
@@ -49,4 +50,48 @@ wxButton* ButtonFactory::Create8Button(wxWindow* parent)
 wxButton* ButtonFactory::Create9Button(wxWindow* parent)
 {
     return CreateButton(parent, "");
+}
+
+
+//binary
+wxButton* ButtonFactory::CreateAddButton(wxWindow* parent)
+{
+    return CreateButton(parent, "+");
+}
+
+wxButton* ButtonFactory::CreateSubButton(wxWindow* parent)
+{
+    return CreateButton(parent, "-");
+}
+
+wxButton* ButtonFactory::CreateMultButton(wxWindow* parent)
+{
+    return CreateButton(parent, "*");
+}
+
+wxButton* ButtonFactory::CreateDivideButton(wxWindow* parent)
+{
+    return CreateButton(parent, "/");
+}
+
+wxButton* ButtonFactory::CreateModuloButton(wxWindow* parent)
+{
+    return CreateButton(parent, "%");
+}
+
+
+//trig
+wxButton* ButtonFactory::CreateSinButton(wxWindow* parent)
+{
+    return CreateButton(parent, "sin");
+}
+
+wxButton* ButtonFactory::CreateCosButton(wxWindow* parent)
+{
+    return CreateButton(parent, "cos");
+}
+
+wxButton* ButtonFactory::CreateTanButton(wxWindow* parent)
+{
+    return CreateButton(parent, "tan");
 }
