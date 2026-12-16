@@ -1,6 +1,8 @@
 #pragma once
 #include <wx/wx.h>
 #include <cmath>
+#include "ButtonFactory.h"
+
 class Calc : public wxFrame
 {
 private:
@@ -27,26 +29,18 @@ public:
 		//buttons
 		wxGridSizer* grid = new wxGridSizer(6, 4, 5, 5);
 
-		wxString buttons[] = {
-			"sin", "cos", "tan", "C",
-			"7", "8", "9", "/",
-			"4", "5", "6", "*",
-			"1", "2", "3", "-",
-			"+/-", "0", ".", "+",
-			"DEL", "%", "=", ""
+		wxButton* buttons[] = {
+			ButtonFactory::CreateSinButton(panel), ButtonFactory::CreateCosButton(panel), ButtonFactory::CreateTanButton(panel), ButtonFactory::CreateClearButton(panel),
+			ButtonFactory::Create7Button(panel), ButtonFactory::Create8Button(panel), ButtonFactory::Create9Button(panel), ButtonFactory::CreateDivideButton(panel),
+			ButtonFactory::Create4Button(panel), ButtonFactory::Create5Button(panel), ButtonFactory::Create6Button(panel), ButtonFactory::CreateMultButton(panel),
+			ButtonFactory::Create1Button(panel), ButtonFactory::Create2Button(panel), ButtonFactory::Create3Button(panel), ButtonFactory::CreateSubButton(panel),
+			ButtonFactory::CreateNegativeButton(panel), ButtonFactory::Create0Button(panel), ButtonFactory::CreateDecimalButton(panel), ButtonFactory::CreateAddButton(panel),
+			ButtonFactory::CreateDelButton(panel), ButtonFactory::CreateModuloButton(panel), ButtonFactory::CreateEqualsButton(panel)
 		};
 
 
-		for (int i = 0; i < 24; ++i)
+		for (wxButton* button : buttons)
 		{
-			if (buttons[i].IsEmpty())
-			{
-				grid->Add(new wxPanel(panel), 1, wxEXPAND);
-				continue;
-			}
-
-			wxButton* button = new wxButton(panel, wxID_ANY, buttons[i]);
-
 			grid->Add(button, 1, wxEXPAND);
 
 			button->Bind(wxEVT_BUTTON, &Calc::ButtonClick, this);
