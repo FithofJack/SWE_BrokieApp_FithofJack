@@ -94,6 +94,127 @@ public:
 			newNumber = true;
 			return;
 		}
+
+		//delete
+		if (value == "DEL")
+		{
+			if (current.Length() > 1)
+				current.RemoveLast();
+			else
+				current = "0";
+
+			if (current == "-")
+				current = "0";
+
+			display->SetValue(current);
+
+			return;
+		}
+
+		//sign change
+		if (value == "+/-")
+		{
+			if (current.StartsWith("-"))
+			{
+				current.Remove(0, 1);
+			}
+			else
+				current.Prepend("-");
+
+			display->SetValue(current);
+			return;
+		}
+
+		//Decimal
+		if (value == ".")
+		{
+			if (newNumber)
+			{
+				newNumber = false;
+			}
+			if (!current.Contains("."))
+				display->AppendText(".");
+
+			return;
+		}
+
+		double douNumber;
+		current.ToDouble(&douNumber);
+
+		//Trig
+		if (value == "sin" or value == "cos" or value == "tan")
+		{
+			const double pie = 3.141592653589793;
+			double radian = douNumber * pie / 180.0;
+
+			if (value == "sin")
+				douNumber = sin(radian);
+			else if (value == "cos")
+				douNumber = cos(radian);
+			else
+				douNumber = tan(radian);
+
+			display->SetValue(wxString::Format("%g", douNumber));
+
+			newNumber = false;
+			firstNumber = douNumber;
+			return;
+		}
+
+		//Binary
+		if (value == "+" or value == "-" or value == "*" or value == "/" or value == "%")
+		{
+			firstNumber = douNumber;
+			op = value;
+			newNumber = true;
+		}
+
+		//Equals
+		if (value == "=")
+		{
+			if (op.IsEmpty())
+				return;
+
+			double result = 0;
+
+			if (op == "+")
+				result = firstNumber + douNumber;
+			else if (op == "-")
+				result = firstNumber - douNumber;
+			else if (op == "*")
+				result = firstNumber * douNumber;
+			else if (op == "/")
+			{
+				if (douNumber == 0)
+				{
+					display->SetValue("Error");
+					op = "";
+					newNumber = true;
+					return;
+				}
+
+				result = firstNumber / douNumber;
+			}
+			else if (op == "%")
+			{
+				if (douNumber == 0)
+				{
+					display->SetValue("Error");
+					op = "";
+					newNumber = true;
+					return;
+				}
+
+				result = fmod(firstNumber, douNumber);
+
+			}
+
+			display->SetValue(wxString::Format("%g", result));
+			op = "";
+			newNumber = false;
+			firstNumber = result;
+			return;
+		}
 	}
 };
 
