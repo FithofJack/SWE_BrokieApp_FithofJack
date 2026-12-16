@@ -95,3 +95,30 @@ wxButton* ButtonFactory::CreateTanButton(wxWindow* parent)
 {
     return CreateButton(parent, "tan");
 }
+
+
+//other
+wxButton* ButtonFactory::CreateEqualsButton(wxWindow* parent)
+{
+    return CreateButton(parent, "=");
+}
+
+wxButton* ButtonFactory::CreateClearButton(wxWindow* parent)
+{
+    return CreateButton(parent, "C");
+}
+
+wxButton* ButtonFactory::CreateDelButton(wxWindow* parent)
+{
+    return CreateButton(parent, "DEL");
+}
+
+wxButton* ButtonFactory::CreateDecimalButton(wxWindow* parent)
+{
+    return CreateButton(parent, ".");
+}
+
+wxButton* ButtonFactory::CreateNegativeButton(wxWindow* parent)
+{
+    return CreateButton(parent, "+/-");
+}

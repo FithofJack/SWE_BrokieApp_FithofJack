@@ -30,5 +30,12 @@ public:
 	static wxButton* CreateSinButton(wxWindow* parent);
 	static wxButton* CreateCosButton(wxWindow* parent);
 	static wxButton* CreateTanButton(wxWindow* parent);
+
+	//other
+	static wxButton* CreateEqualsButton(wxWindow* parent);
+	static wxButton* CreateClearButton(wxWindow* parent);
+	static wxButton* CreateDelButton(wxWindow* parent);
+	static wxButton* CreateDecimalButton(wxWindow* parent);
+	static wxButton* CreateNegativeButton(wxWindow* parent);
 };
 
