@@ -49,7 +49,7 @@ wxButton* ButtonFactory::Create8Button(wxWindow* parent)
 }
 wxButton* ButtonFactory::Create9Button(wxWindow* parent)
 {
-    return CreateButton(parent, "");
+    return CreateButton(parent, "9");
 }
 
 
