@@ -117,3 +117,105 @@ int GetPrecedence(const std::string& op)
 
 	return 0;
 }
+
+std::vector<Token> ConvertToRPN(const std::vector<Token>& tokens)
+{
+	std::vector<Token> output;
+	std::stack<Token> operators;
+
+	bool expectingOperand = true;
+
+	for (const Token& token : tokens)
+	{
+		if (token.vari == TokenVari::Number)
+		{
+			if (!expectingOperand)
+				throw std::runtime_error("Missing Operator");
+
+			output.push_back(token);
+			expectingOperand = false;
+		}
+
+		else if (token.vari == TokenVari::Function)
+		{
+			if (!expectingOperand)
+				throw std::runtime_error("Missing Operator");
+
+			operators.push(token);
+		}
+
+		else if (token.vari == TokenVari::Operator)
+		{
+			Token current = token;
+
+			if (expectingOperand)
+			{
+				if (current.text == "-")
+					current.text = "neg";
+				else if (current.text == "+")
+					current.text = "pos";
+
+				else
+					throw std::runtime_error("Invalid Operator");
+			}
+
+			while (!operators.empty() and operators.top().vari != TokenVari::Function)
+			{
+				Token top = operators.top();
+
+				bool isFunction = top.vari == TokenVari::Function;
+				bool higherPrecedence = top.vari == TokenVari::Operator and GetPrecedence(top.text) > GetPrecedence(current.text);
+				bool equalPrecedence = top.vari == TokenVari::Operator and GetPrecedence(top.text) == GetPrecedence(current.text);
+				bool lesserPrecedence = top.vari == TokenVari::Operator and GetPrecedence(top.text) < GetPrecedence(current.text);
+
+				bool leftAssociative = current.text != "neg" and current.text != "pos";
+
+				if (isFunction or higherPrecedence or equalPrecedence and leftAssociative)
+				{
+					output.push_back(top);
+					operators.pop();
+				}
+				else
+				{
+					break;
+				}
+			}
+
+			operators.push(current);
+			expectingOperand = true;
+		}
+	}
+
+	if (expectingOperand and !tokens.empty())
+		throw std::runtime_error("Incomplete equation");
+
+	while (!operators.empty())
+	{
+		output.push_back(operators.top());
+		operators.pop();
+	}
+
+	if (tokens.empty())
+		throw std::runtime_error("Empty equation");
+
+	return output;
+
+}
+
+double EvaluateRPN(const std::vector<Token>& tokens)
+{
+	std::stack<double> numbers;
+
+	for (const Token& token : tokens)
+	{
+		if (token.vari == TokenVari::Number)
+		{
+			numbers.push(token.value);
+		}
+
+		else if (token.vari == TokenVari::Function or token.vari == TokenVari::Operator and token.text == "pos" or token.text == "neg")
+		{
+
+		}
+	}
+}
