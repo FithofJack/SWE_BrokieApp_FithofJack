@@ -2,6 +2,7 @@
 #include <wx/wx.h>
 #include <cmath>
 #include "Calc.h"
+#include "CalculatorProcessor.h"
 
 class App : public wxApp //inherit from wxApp
 {

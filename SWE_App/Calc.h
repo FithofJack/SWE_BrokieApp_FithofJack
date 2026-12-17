@@ -2,15 +2,20 @@
 #include <wx/wx.h>
 #include <cmath>
 #include "ButtonFactory.h"
+#include "CalculatorProcessor.h"
+#include <exception>
+#include <string>
 
 class Calc : public wxFrame
 {
 private:
 	wxTextCtrl* display = nullptr;
 
-	double firstNumber = 0;
-	wxString op = "";
-	bool newNumber = true;
+	//double firstNumber = 0; //Outdated
+	//wxString op = "";
+	//bool newNumber = true;
+	bool expectingOperand = true;
+	bool resultShown = false;
 
 public:
 	Calc() : wxFrame(nullptr, wxID_ANY, "Calc", wxDefaultPosition, wxSize(300, 500))
@@ -66,15 +71,22 @@ public:
 		//numbers
 		if (value.length() == 1 and value[0] >= '0' and value[0] <= '9')
 		{
-			if (newNumber || current == "0")
+			if (resultShown)
 			{
+				display->SetValue("0");
+				resultShown = false;
+				expectingOperand = true;
+			}
+
+			current = display->GetValue();
+
+			if (current == "0" and expectingOperand)
 				display->SetValue(value);
-				newNumber = false;
-			}
 			else
-			{
 				display->AppendText(value);
-			}
+
+			expectingOperand = false;
+
 			return;
 
 		}
@@ -83,9 +95,9 @@ public:
 		if (value == "C")
 		{
 			display->SetValue("0");
-			firstNumber = 0;
-			op = "";
-			newNumber = true;
+			expectingOperand = true;
+			resultShown = false;
+
 			return;
 		}
 
@@ -101,6 +113,18 @@ public:
 				current = "0";
 
 			display->SetValue(current);
+			resultShown = false;
+
+			std::string expression = current.ToStdString();
+
+			if (!expression.empty())
+			{
+				char last = expression.back();
+
+				expectingOperand = last == '+' or last == '-' or last == '*' or last == '/' or last == '%';
+			}
+			else
+				expectingOperand = true;
 
 			return;
 		}
@@ -108,26 +132,53 @@ public:
 		//sign change
 		if (value == "+/-")
 		{
-			if (current.StartsWith("-"))
+			if (resultShown)
 			{
-				current.Remove(0, 1);
+				current = "-" + current;
+				display->SetValue(current);
+				resultShown = false;
+				expectingOperand = false;
+			}
+			else if (expectingOperand)
+			{
+				if (current == "0")
+					display->SetValue("-");
+				else
+					display->AppendText("-");
 			}
 			else
-				current.Prepend("-");
+			{
+				display->AppendText("*-");
+				expectingOperand = true;
+			}
 
-			display->SetValue(current);
 			return;
 		}
 
 		//Decimal
 		if (value == ".")
 		{
-			if (newNumber)
+			if (resultShown)
 			{
-				newNumber = false;
+				display->SetValue("0.");
+				resultShown = false;
+				expectingOperand = false;
+				return;
 			}
-			if (!current.Contains("."))
-				display->AppendText(".");
+
+			std::string expression = current.ToStdString();
+			size_t position = expression.find_last_of("+-*/%");
+			std::string lastNumber = expression.substr(position == std::string::npos ? 0 : position + 1);
+
+			if (lastNumber.find('.') == std::string::npos)
+			{
+				if (expectingOperand)
+					display->AppendText("0.");
+				else
+					display->AppendText(".");
+
+				expectingOperand = false;
+			}
 
 			return;
 		}
@@ -138,77 +189,62 @@ public:
 		//Trig
 		if (value == "sin" or value == "cos" or value == "tan")
 		{
-			const double pie = 3.141592653589793;
-			double radian = douNumber * pie / 180.0;
-
-			if (value == "sin")
-				douNumber = sin(radian);
-			else if (value == "cos")
-				douNumber = cos(radian);
+			if (resultShown)
+			{
+				display->SetValue(value + "(" + current + ")");
+				resultShown = false;
+				expectingOperand = false;
+			}
 			else
-				douNumber = tan(radian);
+			{
+				if (!expectingOperand)
+					display->AppendText("*");
+				display->AppendText(value);
+				expectingOperand = true;
+			}
 
-			display->SetValue(wxString::Format("%g", douNumber));
-
-			newNumber = false;
-			firstNumber = douNumber;
 			return;
 		}
 
 		//Binary
 		if (value == "+" or value == "-" or value == "*" or value == "/" or value == "%")
 		{
-			firstNumber = douNumber;
-			op = value;
-			newNumber = true;
+			if (resultShown)
+				resultShown = false;
+			if (expectingOperand)
+			{
+				if (value == "-")
+				{
+					display->AppendText("-");
+					return;
+				}
+				return;
+			}
+			display->AppendText(value);
+
+			expectingOperand = true;
 		}
 
 		//Equals
 		if (value == "=")
 		{
-			if (op.IsEmpty())
-				return;
-
-			double result = 0;
-
-			if (op == "+")
-				result = firstNumber + douNumber;
-			else if (op == "-")
-				result = firstNumber - douNumber;
-			else if (op == "*")
-				result = firstNumber * douNumber;
-			else if (op == "/")
+			try
 			{
-				if (douNumber == 0)
-				{
-					display->SetValue("Error");
-					op = "";
-					newNumber = true;
-					return;
-				}
-
-				result = firstNumber / douNumber;
+				double result = CalculatorProcessor::GetInstance()->Calculate(display->GetValue());
+				display->SetValue(wxString::Format("%.12g", result));
+				resultShown = true;
+				expectingOperand = true;
 			}
-			else if (op == "%")
+			catch (const std::exception&)
 			{
-				if (douNumber == 0)
-				{
-					display->SetValue("Error");
-					op = "";
-					newNumber = true;
-					return;
-				}
-
-				result = fmod(firstNumber, douNumber);
-
+				display->SetValue("Error");
+				resultShown = true;
+				expectingOperand = true;
 			}
 
-			display->SetValue(wxString::Format("%g", result));
-			op = "";
-			newNumber = false;
-			firstNumber = result;
 			return;
 		}
+
 	}
 };
 
