@@ -215,7 +215,81 @@ double EvaluateRPN(const std::vector<Token>& tokens)
 
 		else if (token.vari == TokenVari::Function or token.vari == TokenVari::Operator and token.text == "pos" or token.text == "neg")
 		{
+			if (numbers.empty())
+				throw std::runtime_error("Missing Operand");
 
+			double number = numbers.top();
+			numbers.pop();
+
+			double result = 0;
+
+			if (token.text == "sin")
+				result = std::sin(number);
+			else if (token.text == "cos")
+				result = std::cos(number);
+			else if (token.text == "tan")
+				result = std::tan(number);
+			else if (token.text == "neg")
+				result = -number;
+			else if (token.text == "pos")
+				result = number;
+
+			numbers.push(result);
 		}
+
+		else if (token.vari == TokenVari::Operator)
+		{
+			if (numbers.size() < 2)
+				throw std::runtime_error("Missing Operands");
+
+			double second = numbers.top();
+			numbers.pop();
+			double first = numbers.top();
+			numbers.pop();
+
+			double result = 0;
+
+			if (token.text == "+")
+				result = first + second;
+			else if (token.text == "-")
+				result = first - second;
+			else if (token.text == "*")
+				result = first * second;
+			else if (token.text == "/")
+			{
+				if (second == 0)
+					throw std::runtime_error("Divded by zero");
+				result = first / second;
+			}
+			else if (token.text == "%")
+			{
+				if (second == 0)
+					throw std::runtime_error("Modulo by zero");
+				result = std::fmod(first, second);
+			}
+
+			numbers.push(result);
+		}
+
 	}
+
+	if (numbers.size() != 1)
+		throw std::runtime_error("Invalid Expression");
+
+	double result = numbers.top();
+
+	if (!std::isfinite(result))
+		throw std::runtime_error("Invaild result");
+
+	return result;
+}
+
+double CalculatorProcessor::Calculate(const wxString& expression)
+{
+	std::string input = expression.ToStdString();
+
+	std::vector<Token> tokens = Tokenize(input);
+	std::vector<Token> rpn = ConvertToRPN(tokens);
+
+	return EvaluateRPN(rpn);
 }
