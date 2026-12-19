@@ -21,11 +21,11 @@ int main()
 	//modulo
 	assert(calc->Calculate("10%3") == 1.0);
 	//sin
-	assert(calc->Calculate("sin5") == std::sin(5.0) < 0.000000001);
+	assert(calc->Calculate("0+sin5") == std::sin(5.0) < 0.000000001);
 	//cos
-	assert(calc->Calculate("cos5") == std::cos(5.0) < 0.000000001);
+	assert(calc->Calculate("0+cos5") == std::cos(5.0) < 0.000000001);
 	//tan
-	assert(calc->Calculate("tan5") == std::tan(5.0) < 0.000000001);
+	assert(calc->Calculate("0+tan5") == std::tan(5.0) < 0.000000001);
 	//order
 	assert(calc->Calculate("5+3*3") == 14.0);
 	//expression
